@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# Устанавливаем зависимости для работы psycopg и сетевых запросов
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем структуру проекта
+COPY alembic.ini ./
+COPY alembic ./alembic
+COPY app ./app
+COPY scripts ./scripts
+
+# Открываем дефолтный порт Vercel
+EXPOSE 80
+
+# Сначала принудительно запускаем миграции базы данных, а затем поднимаем сервер
+# Экспортируем системную переменную от Neon в DATABASE_URL с флагом SSL, а затем запускаем миграции и uvicorn
+# Корректируем схему на postgresql+psycopg для Alembic и SQLAlchemy, чтобы использовался установленный драйвер Psycopg v3
+# Ссылка уже имеет SSL, просто подменяем протокол для использования psycopg v3 драйвера
+CMD sh -c "export DATABASE_URL=\$(echo \${POSTGRES_URL_NON_POOLING} | sed 's/\?.*//' | sed 's|^postgres://|postgresql+psycopg://|; s|^postgresql://|postgresql+psycopg://|')\"?sslmode=require\" && alembic upgrade head && PYTHONPATH=. python scripts/seed_demo.py && uvicorn app.main:app --host 0.0.0.0 --port \${PORT:-80}"

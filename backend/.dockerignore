@@ -1,0 +1,17 @@
+# Virtual environment and Python caches are host-specific.
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+pytest-cache-files-*
+
+# Local configuration and test artefacts.
+.env
+*.db
+*.sqlite3
+uvicorn.log
+
+# Tests and local scripts are not needed inside the runtime image.
+tests
+_tmp
+_docs
