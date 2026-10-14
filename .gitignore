@@ -1,0 +1,44 @@
+# Virtualenv and Python caches
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+pytest-cache-files-*/
+.coverage
+htmlcov/
+backend/tests/_tmp/
+backend/_*.db
+*.sqlite3
+
+# Local tooling used by the sandboxed install (not part of the project)
+pip-cache/
+pip-tmp/
+.pip-cache/
+.tmp/
+pip-log*.txt
+pg-verify/
+
+# Secrets and local configuration
+.env
+backend/.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.pnpm-store/
+.pnpm-store/
+# Сгенерированные из OpenAPI типы (создаются `pnpm generate:types`)
+frontend/src/api/schema.d.ts
+frontend/coverage/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Uploaded claim documents (Sprint 2)
+uploads/
